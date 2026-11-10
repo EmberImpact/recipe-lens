@@ -63,6 +63,8 @@ To spend less, set `CLAUDE_MODEL` (step 3) to `claude-sonnet-5-5` (about 2p a sc
 ## Day to day
 
 - **Scan:** tap the camera button, photograph each page, then **Read recipe**. Check it, then **Save to family recipes**.
+- **Write your own:** tap **Write your own recipe**, type the ingredients one per line (amount first) and the method one step per line, and optionally add a photo of the dish. This doesn't use Claude, so it costs nothing.
+- **Edit:** tap **Edit** on any saved recipe to change it by hand, or **Edit by hand** on a scanned recipe before saving it.
 - **Find:** search by name or ingredient, filter by favourites, your own recipes or a tag, and sort by newest, A–Z, recently cooked, most cooked or quickest.
 - **Cook:** **Start cooking** shows one step at a time in large text and keeps the screen on. Finishing marks the recipe as cooked.
 - **Fix a mistake:** type the correction under **Something wrong?** on the recipe.

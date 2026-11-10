@@ -239,6 +239,19 @@ button { cursor: pointer; }
 .cook .nav .btn { min-height: 60px; font-size: 18px; }
 .cook .awake { font-size: 13px; color: var(--muted); }
 
+/* ---- write or edit by hand ---- */
+.form { display: grid; gap: 16px; }
+.field textarea { border-radius: 14px; border: 1.5px solid var(--line); background: var(--surface); padding: 12px 16px; min-height: 130px; resize: vertical; line-height: 1.5; width: 100%; }
+.field textarea:focus { border-color: var(--accent); outline: none; }
+.field input { min-width: 0; width: 100%; }
+.field .hint { font-size: 14px; color: var(--muted); }
+.opt { text-transform: none; letter-spacing: 0; font-weight: 400; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.wphoto { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.wphoto img { width: 96px; height: 72px; object-fit: cover; border-radius: 12px; }
+.writerow { display: flex; }
+.writerow .btn { flex: 1; }
+
 .toast { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 10px 18px; border-radius: 999px; font-weight: 700; z-index: 40; max-width: calc(100% - 32px); text-align: center; }
 </style>
 </head>
@@ -252,7 +265,8 @@ button { cursor: pointer; }
   <symbol id="i-heart-f" viewBox="0 0 24 24" fill="currentColor"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20Z"/></symbol>
   <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
   <symbol id="i-pan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 11h14v1a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6v-1Z"/><path d="M17 12h4"/><path d="M8 4c0 1.5 1 1.5 1 3M12 4c0 1.5 1 1.5 1 3"/></symbol>
-  <symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></symbol>
+  <symbol id="i-back"viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></symbol>
 </svg>
 
 <!-- Family code -->
@@ -296,15 +310,19 @@ button { cursor: pointer; }
     </div>
     <div class="slab" id="welcome" hidden>
       <h1>Snap a recipe. Get it back tidy.</h1>
-      <p>Photograph a cookbook page, a handwritten card or a magazine cutting. Claude reads out the ingredients, timings and method, and keeps it in the family recipe box.</p>
+      <p>Photograph a cookbook page, a handwritten card or a magazine cutting. Claude reads out the ingredients, timings and method, and keeps it in the family recipe box. Or type one in yourself.</p>
       <div class="row">
         <span class="btn primary picker"><svg class="ico"><use href="#i-cam"/></svg>Take photo<input type="file" accept="image/*" capture="environment" aria-label="Take photo" data-pick></span>
         <span class="btn ghost picker"><svg class="ico"><use href="#i-img"/></svg>Choose photos<input type="file" accept="image/*" multiple aria-label="Choose photos" data-pick></span>
+        <button class="btn ghost" data-write><svg class="ico"><use href="#i-pen"/></svg>Write one in</button>
       </div>
     </div>
     <div class="scanstrip" id="scanstrip" hidden>
       <span class="btn primary picker"><svg class="ico"><use href="#i-cam"/></svg>Scan recipe<input type="file" accept="image/*" capture="environment" aria-label="Take photo" data-pick></span>
       <span class="btn ghost picker"><svg class="ico"><use href="#i-img"/></svg>From photos<input type="file" accept="image/*" multiple aria-label="Choose photos" data-pick></span>
+    </div>
+    <div class="writerow" id="writerow" hidden>
+      <button class="btn plain" data-write><svg class="ico"><use href="#i-pen"/></svg>Write your own recipe</button>
     </div>
     <div id="boxNotice" class="notice" hidden></div>
     <div class="sortrow">
@@ -333,6 +351,52 @@ button { cursor: pointer; }
     </div>
     <div class="status" id="scanStatus" hidden><span class="spin"></span><span>Reading your photos… this usually takes 20–60 seconds.</span></div>
     <div class="err" id="scanErr" hidden></div>
+  </section>
+
+  <!-- Write a recipe by hand, or edit one -->
+  <section id="viewWrite" class="wrap" hidden>
+    <div>
+      <h2 style="font-size:28px" id="wHead">Write a recipe</h2>
+      <p class="desc" id="wSub">Only the name is needed. Fill in as much as you like.</p>
+    </div>
+    <form id="wForm" class="form" novalidate>
+      <div class="field"><label class="label" for="wTitle">Recipe name</label><input id="wTitle" maxlength="200" placeholder="e.g. Grandma's apple crumble" autocomplete="off" enterkeyhint="next"></div>
+      <div class="field"><label class="label" for="wDesc">About it <span class="opt">(optional)</span></label><input id="wDesc" maxlength="500" placeholder="e.g. Sunday pudding, best with custard" autocomplete="off" enterkeyhint="next"></div>
+      <div class="two">
+        <div class="field"><label class="label" for="wServes">Serves</label><input id="wServes" inputmode="decimal" maxlength="4" placeholder="4" autocomplete="off" enterkeyhint="next"></div>
+        <div class="field"><label class="label" for="wYield">Makes</label><input id="wYield" maxlength="100" placeholder="e.g. 12 biscuits" autocomplete="off" enterkeyhint="next"></div>
+        <div class="field"><label class="label" for="wPrep">Prep time</label><input id="wPrep" maxlength="50" placeholder="e.g. 20 min" autocomplete="off" enterkeyhint="next"></div>
+        <div class="field"><label class="label" for="wCook">Cook time</label><input id="wCook" maxlength="50" placeholder="e.g. 1 hr" autocomplete="off" enterkeyhint="next"></div>
+      </div>
+      <div class="field">
+        <label class="label" for="wIng">Ingredients</label>
+        <textarea id="wIng" rows="7" placeholder="200g plain flour&#10;2 eggs, beaten&#10;1 tsp baking powder&#10;&#10;For the icing:&#10;100g icing sugar"></textarea>
+        <span class="hint">One per line, amount first. A line ending in a colon, like “For the icing:”, becomes a heading.</span>
+      </div>
+      <div class="field">
+        <label class="label" for="wSteps">Method</label>
+        <textarea id="wSteps" rows="7" placeholder="Heat the oven to 180°C.&#10;Rub the butter into the flour.&#10;Bake for 25 minutes until golden."></textarea>
+        <span class="hint">One step per line.</span>
+      </div>
+      <div class="field">
+        <label class="label" for="wNotes">Tips and notes <span class="opt">(optional)</span></label>
+        <textarea id="wNotes" rows="3" placeholder="e.g. Freezes well for a month."></textarea>
+      </div>
+      <div class="field"><label class="label" for="wTags">Tags <span class="opt">(optional, separated by commas)</span></label><input id="wTags" maxlength="200" placeholder="e.g. pudding, baking" autocomplete="off" enterkeyhint="done"></div>
+      <div class="field" id="wPhotoField">
+        <span class="label">Photo <span class="opt">(optional)</span></span>
+        <div class="wphoto">
+          <img id="wPhotoImg" alt="" hidden>
+          <span class="btn ghost picker"><svg class="ico"><use href="#i-img"/></svg><span id="wPhotoText">Add a photo</span><input type="file" accept="image/*" id="wPhotoInput" aria-label="Add a photo of the dish"></span>
+          <button type="button" class="btn plain" id="wPhotoRemove" hidden>Remove</button>
+        </div>
+      </div>
+      <div class="err" id="wErr" hidden></div>
+      <div class="actions">
+        <button class="btn primary" type="submit" id="wSave">Save to family recipes</button>
+        <button class="btn plain" type="button" id="wCancel">Cancel</button>
+      </div>
+    </form>
   </section>
 
   <!-- One recipe -->
@@ -377,7 +441,7 @@ function icon(name) {
 }
 function toast(msg) { const t = $("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => (t.hidden = true), 2600); }
 function show(view) {
-  for (const v of ["viewBox", "viewScan", "viewRecipe"]) $(v).hidden = v !== view;
+  for (const v of ["viewBox", "viewScan", "viewWrite", "viewRecipe"]) $(v).hidden = v !== view;
   const home = view === "viewBox";
   $("backBtn").hidden = home; $("brand").hidden = !home; $("meBtn").hidden = !home;
   $("boxTools").hidden = !home; $("fab").hidden = !home;
@@ -600,7 +664,7 @@ function renderFilters() {
 }
 function renderList() {
   const have = state.recipes.length > 0;
-  $("welcome").hidden = have || !state.loaded; $("scanstrip").hidden = !have;
+  $("welcome").hidden = have || !state.loaded; $("scanstrip").hidden = !have; $("writerow").hidden = !have;
   $("sort").value = state.sort;
   renderFilters();
   const grid = $("grid"); grid.replaceChildren();
@@ -618,7 +682,7 @@ function renderList() {
     const favEmpty = state.filter === "fav" && !state.q, mineEmpty = state.filter === "mine" && !state.q;
     grid.append(el("div", { class: "empty" },
       el("strong", {}, favEmpty ? "No favourites yet" : mineEmpty ? "You haven't added any yet" : "Nothing matches"),
-      el("span", {}, favEmpty ? "Tap the heart on a recipe to keep it here." : mineEmpty ? "Recipes you scan will show here." : "Try another word, or clear the filters."),
+      el("span", {}, favEmpty ? "Tap the heart on a recipe to keep it here." : mineEmpty ? "Recipes you add will show here." : "Try another word, or clear the filters."),
       el("button", { class: "btn plain", onclick: () => { state.q = ""; $("q").value = ""; $("qClear").hidden = true; state.filter = "all"; renderList(); } }, "Show all recipes")));
     return;
   }
@@ -652,7 +716,7 @@ $("sort").onchange = (e) => { state.sort = e.target.value; store.set("rl-sort", 
 document.addEventListener("dragover", (e) => e.preventDefault());
 document.addEventListener("drop", (e) => {
   e.preventDefault();
-  if (!state.code) return;
+  if (!state.code || !$("viewWrite").hidden) return;
   const files = [...(e.dataTransfer?.files || [])].filter((f) => f.type.startsWith("image/"));
   if (files.length) addPages(files);
 });
@@ -763,7 +827,8 @@ function renderRecipe() {
   if (!draft) {
     v.append(el("div", { class: "cookbar" },
       el("button", { class: "btn primary", onclick: startCooking, disabled: !(r.steps || []).length }, icon("i-pan"), "Start cooking"),
-      el("button", { class: "btn ghost", onclick: () => shareOrCopy(r, factor) }, "Share")));
+      el("button", { class: "btn ghost", onclick: () => shareOrCopy(r, factor) }, "Share"),
+      el("button", { class: "btn ghost", onclick: () => openForm("edit") }, icon("i-pen"), "Edit")));
   }
 
   const tab = (key, label) => el("button", { role: "tab", "aria-selected": String(state.tab === key), onclick: () => { state.tab = key; renderRecipe(); } }, label);
@@ -814,6 +879,7 @@ function renderRecipe() {
   const acts = el("div", { class: "actions" });
   if (draft) {
     acts.append(el("button", { class: "btn primary", id: "saveBtn", onclick: saveRecipe }, "Save to family recipes"));
+    acts.append(el("button", { class: "btn ghost", onclick: () => openForm("draft") }, icon("i-pen"), "Edit by hand"));
     acts.append(el("button", { class: "btn plain", onclick: () => show("viewScan") }, "Back to photos"));
   } else {
     acts.append(state.current.confirmDelete
@@ -869,7 +935,151 @@ async function deleteRecipe() {
   } catch (e) { if (e.status !== 401) toast(e.message); }
 }
 function goHome() { state.current = null; renderList(); show("viewBox"); }
-$("backBtn").onclick = () => { state.ctl?.abort(); goHome(); };
+$("backBtn").onclick = () => { if (!$("viewWrite").hidden) return cancelForm(); state.ctl?.abort(); goHome(); };
+
+// ---------- write or edit by hand ----------
+// Typed lines become the same recipe shape Claude produces: "1½ tsp salt, to taste" -> qty 1.5, unit tsp, item salt, note to taste.
+const FRAC_CHARS = { "½": 1 / 2, "¼": 1 / 4, "¾": 3 / 4, "⅓": 1 / 3, "⅔": 2 / 3, "⅛": 1 / 8 };
+const NUM = String.raw`(?:\d+\s*[½¼¾⅓⅔⅛]|[½¼¾⅓⅔⅛]|\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:[.,]\d+)?)`;
+const QTY_RE = new RegExp(String.raw`^(${NUM})(?:\s*(?:-|–|to)\s*(${NUM}))?\s*`);
+const UNIT_RE = /^(kg|g|mg|ml|cl|l|litres?|liters?|oz|lbs?|tsp|tbsp|teaspoons?|tablespoons?|dsp|cups?|pints?|pinch(?:es)?|handfuls?|cloves?|tins?|cans?|packs?|packets?|slices?|sticks?|sprigs?|bunch(?:es)?|knobs?|dash(?:es)?|sheets?|jars?|rashers?)\.?(?=\s|$)\s*(?:of\s+)?/i;
+function toNum(s) {
+  s = s.trim().replace(",", ".");
+  let n = 0;
+  const f = s.match(/[½¼¾⅓⅔⅛]/);
+  if (f) { n += FRAC_CHARS[f[0]]; s = s.replace(f[0], "").trim(); }
+  const fr = s.match(/(\d+)\/(\d+)$/);
+  if (fr) { n += +fr[1] / +fr[2]; s = s.slice(0, fr.index).trim(); }
+  return s ? n + parseFloat(s) : n;
+}
+function parseIngredient(line, group) {
+  let rest = line, qty = null, qtyMax = null, unit = null;
+  const q = rest.match(QTY_RE);
+  if (q) {
+    qty = toNum(q[1]); qtyMax = q[2] ? toNum(q[2]) : null; rest = rest.slice(q[0].length);
+    const u = rest.match(UNIT_RE);
+    if (u) { unit = u[1]; rest = rest.slice(u[0].length); }
+  }
+  const comma = rest.indexOf(",");
+  const item = (comma > 0 ? rest.slice(0, comma) : rest).trim(), note = comma > 0 ? rest.slice(comma + 1).trim() : null;
+  if (!item) return { group, qty: null, qtyMax: null, unit: null, item: line, note: null }; // a line that is only an amount, like "200g"
+  return { group, qty, qtyMax, unit, item, note: note || null };
+}
+const lines = (text) => text.split("\n").map((s) => s.replace(/^\s*[-•*]\s*/, "").trim()).filter(Boolean);
+function parseIngredients(text) {
+  let group = null; const out = [];
+  for (const line of lines(text)) {
+    if (/:$/.test(line)) { group = line.slice(0, -1).trim() || null; continue; }
+    out.push(parseIngredient(line, group));
+  }
+  return out;
+}
+const parseSteps = (text) => lines(text).map((s) => s.replace(/^(?:step\s*\d+\s*[.):-]?|\d+\s*[.)])\s*/i, "")).filter(Boolean);
+function ingredientsText(list) {
+  const out = []; let group = null;
+  for (const i of list || []) {
+    if ((i.group || null) !== group) { group = i.group || null; if (out.length) out.push(""); if (group) out.push(group + ":"); }
+    out.push([qtyText(i, 1), i.item].filter(Boolean).join(" ") + (i.note ? ", " + i.note : ""));
+  }
+  return out.join("\n");
+}
+
+const W = { title: "wTitle", description: "wDesc", servings: "wServes", yield: "wYield", prepTime: "wPrep", cookTime: "wCook" };
+function showFormPhoto(src) {
+  $("wPhotoImg").hidden = !src; if (src) $("wPhotoImg").src = src;
+  $("wPhotoText").textContent = src ? "Change photo" : "Add a photo";
+  $("wPhotoRemove").hidden = !src;
+}
+// mode: "new" (typed from scratch), "edit" (a saved recipe), "draft" (a scanned recipe not yet saved)
+function openForm(mode) {
+  const r = mode === "new" ? {} : state.current.recipe;
+  state.form = { mode, base: r, photo: undefined, dirty: false };
+  for (const [k, id] of Object.entries(W)) $(id).value = r[k] ?? "";
+  $("wIng").value = ingredientsText(r.ingredients);
+  $("wSteps").value = (r.steps || []).join("\n");
+  $("wNotes").value = (r.notes || []).join("\n");
+  $("wTags").value = (r.tags || []).join(", ");
+  $("wHead").textContent = { new: "Write a recipe", edit: "Edit recipe", draft: "Edit by hand" }[mode];
+  $("wSub").textContent = mode === "new" ? "Only the name is needed. Fill in as much as you like." : "Changes are saved for everyone.";
+  if (mode === "draft") $("wSub").textContent = "Fix anything Claude got wrong, then check it over before saving.";
+  $("wSave").textContent = { new: "Save to family recipes", edit: "Save changes", draft: "Done" }[mode];
+  $("wPhotoField").hidden = mode === "draft"; // a scanned recipe keeps its page photo
+  showFormPhoto(mode === "edit" ? heroSrc(r, false) : null);
+  $("wErr").hidden = true; $("wSave").disabled = false;
+  show("viewWrite");
+  if (mode === "new") $("wTitle").focus();
+}
+function readForm() {
+  const base = state.form.base, val = (id) => $(id).value.trim() || null;
+  const prepTime = val("wPrep"), cookTime = val("wCook");
+  const serves = parseFloat(($("wServes").value || "").replace(",", "."));
+  return {
+    title: val("wTitle"), description: val("wDesc"),
+    servings: isFinite(serves) && serves > 0 ? serves : null, yield: val("wYield"),
+    prepTime, cookTime,
+    // a scanned total time only stays right if prep and cook weren't changed
+    totalTime: prepTime === (base.prepTime || null) && cookTime === (base.cookTime || null) ? base.totalTime || null : null,
+    ingredients: parseIngredients($("wIng").value), steps: parseSteps($("wSteps").value), notes: lines($("wNotes").value),
+    tags: [...new Set($("wTags").value.split(",").map((t) => t.trim().toLowerCase()).filter(Boolean))].slice(0, 12),
+    missing: []
+  };
+}
+function closeForm() {
+  const mode = state.form?.mode; state.form = null;
+  if (mode === "new" || !state.current) goHome(); else { renderRecipe(); show("viewRecipe"); }
+}
+function cancelForm() {
+  if (state.form?.dirty && !confirm("Discard your changes?")) return;
+  closeForm();
+}
+$("wForm").addEventListener("input", () => { if (state.form) state.form.dirty = true; });
+// Enter in a one-line box moves on rather than saving half a recipe
+$("wForm").addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.tagName === "INPUT") e.preventDefault(); });
+$("wCancel").onclick = cancelForm;
+$("wPhotoInput").addEventListener("change", async (e) => {
+  const file = e.target.files?.[0]; e.target.value = "";
+  if (!file) return;
+  try {
+    const img = await loadImage(file);
+    state.form.photo = { photo: jpeg(img, 1100, 0.75), thumb: jpeg(img, 400, 0.7) };
+    state.form.dirty = true; showFormPhoto(state.form.photo.photo);
+  } catch { toast("That photo couldn't be opened. Try a JPEG or PNG."); }
+});
+$("wPhotoRemove").onclick = () => { state.form.photo = null; state.form.dirty = true; showFormPhoto(null); };
+$("wForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const f = state.form, content = readForm();
+  const err = (msg) => { $("wErr").textContent = msg; $("wErr").hidden = false; };
+  if (!content.title) { err("Give the recipe a name."); $("wTitle").focus(); return; }
+  if (!content.ingredients.length && !content.steps.length) { err("Add some ingredients or a method."); return; }
+  $("wErr").hidden = true;
+
+  if (f.mode === "draft") {
+    Object.assign(f.base, content); state.scale = content.servings;
+    state.form = null; renderRecipe(); show("viewRecipe"); return;
+  }
+  const btn = $("wSave"), label = btn.textContent;
+  btn.disabled = true; btn.textContent = "Saving…";
+  try {
+    if (f.mode === "new") {
+      const { recipe } = await api("/api/recipes", { method: "POST", body: { recipe: { ...content, thumb: f.photo?.thumb || null }, photo: f.photo?.photo || null, addedBy: state.name } });
+      if (f.photo) state.photos.set(recipe.id, f.photo.photo);
+      state.recipes.push(recipe);
+      state.form = null; openRecipe(recipe, false); toast("Saved for the family");
+    } else {
+      const body = { recipe: content };
+      if (f.photo !== undefined) { body.photo = f.photo?.photo ?? null; body.thumb = f.photo?.thumb ?? null; }
+      const { recipe } = await api("/api/recipes?id=" + encodeURIComponent(f.base.id), { method: "PATCH", body });
+      if (f.photo) state.photos.set(recipe.id, f.photo.photo); else if (f.photo === null) state.photos.delete(recipe.id);
+      replaceRecipe(recipe); state.scale = recipe.servings || null;
+      state.form = null; renderRecipe(); show("viewRecipe"); toast("Saved");
+    }
+  } catch (e) {
+    btn.disabled = false; btn.textContent = label;
+    if (e.status !== 401) err(e.message);
+  }
+});
+for (const b of document.querySelectorAll("[data-write]")) b.onclick = () => openForm("new");
 
 // ---------- cooking mode ----------
 async function startCooking() {

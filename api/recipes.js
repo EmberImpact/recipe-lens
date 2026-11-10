@@ -1,7 +1,7 @@
 // The shared family recipe box.
 //   GET    /api/recipes              -> {recipes: [...]}
 //   POST   /api/recipes              {recipe, photo, addedBy}  -> {recipe}
-//   PATCH  /api/recipes?id=...       {favourite?, tags?, recipe?, cooked?: true}  -> {recipe}
+//   PATCH  /api/recipes?id=...       {favourite?, tags?, recipe?, cooked?: true, photo?+thumb? (null removes)}  -> {recipe}
 //   DELETE /api/recipes?id=...       -> {ok: true}
 import { route, db, newId, normalise, HttpError } from "./_lib.js";
 
@@ -51,6 +51,11 @@ export default route(async (req, res) => {
     if (body.recipe) Object.assign(r, normalise(body.recipe));
     if (typeof body.favourite === "boolean") r.favourite = body.favourite;
     if (Array.isArray(body.tags)) r.tags = normalise({ tags: body.tags }).tags;
+    if (body.photo === null) { r.thumb = null; r.hasPhoto = false; await db().del("photo:" + id); }
+    else if (body.photo !== undefined) {
+      if (!isImage(body.photo, MAX_PHOTO) || !isImage(body.thumb, MAX_THUMB)) throw new HttpError(400, "That photo couldn't be saved. Try a smaller one.");
+      r.thumb = body.thumb; r.hasPhoto = true; await db().set("photo:" + id, body.photo);
+    }
     if (body.cooked === true) { r.cookedCount = (r.cookedCount || 0) + 1; r.lastCooked = new Date().toISOString(); }
     r.updatedAt = new Date().toISOString();
     await save(r);
