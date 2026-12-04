@@ -3,8 +3,7 @@
 //   POST   /api/recipes              {recipe, addedBy}  -> {recipe}
 //   PATCH  /api/recipes?id=...       {favourite?, tags?, recipe?, cooked?: true}  -> {recipe}
 //   DELETE /api/recipes?id=...       -> {ok: true}
-// Only the recipe text is kept. Recipes saved before photos were dropped may still have
-// a "thumb" field or a "photo:<id>" key; those are left out of responses and removed on delete.
+// Only the recipe text is kept. Photos saved before that are deleted once by clearOldPhotos.
 import { route, db, newId, normalise, HttpError } from "./_lib.js";
 
 const KEY = "recipes";
@@ -17,10 +16,31 @@ async function load(id) {
 }
 const save = (r) => db().hset(KEY, { [r.id]: JSON.stringify(r) });
 
+// One-off: permanently delete the recipe photos saved before the box went text-only.
+// Runs on the first recipe list request after deploying, then never again.
+const CLEARED = "photos-cleared";
+async function clearOldPhotos() {
+  const all = (await db().hgetall(KEY)) || {};
+  const stripped = {};
+  for (const [id, raw] of Object.entries(all)) {
+    try { const r = JSON.parse(raw); if ("thumb" in r || "hasPhoto" in r) stripped[id] = JSON.stringify(textOnly(r)); } catch {}
+  }
+  if (Object.keys(stripped).length) await db().hset(KEY, stripped);
+  let cursor = "0", keys = [];
+  do {
+    const [next, found] = await db().scan(cursor, { match: "photo:*", count: 200 });
+    cursor = String(next); keys.push(...found);
+  } while (cursor !== "0");
+  for (let i = 0; i < keys.length; i += 100) await db().del(...keys.slice(i, i + 100));
+  await db().set(CLEARED, new Date().toISOString());
+  console.log(`Cleared old photos: ${Object.keys(stripped).length} recipes tidied, ${keys.length} photos deleted`);
+}
+
 export default route(async (req, res) => {
   const id = typeof req.query.id === "string" ? req.query.id : null;
 
   if (req.method === "GET") {
+    if (!(await db().get(CLEARED))) await clearOldPhotos();
     const all = (await db().hgetall(KEY)) || {};
     const recipes = Object.values(all).map((v) => { try { return textOnly(JSON.parse(v)); } catch { return null; } }).filter(Boolean);
     res.setHeader("Cache-Control", "no-store");
