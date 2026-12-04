@@ -11,8 +11,8 @@ export class HttpError extends Error {
 }
 
 // ---------- storage ----------
-// Recipes live in one Redis hash ("recipes": id -> JSON). Each recipe's large photo
-// is kept under its own key ("photo:<id>") so the recipe list stays small.
+// Recipes live in one Redis hash ("recipes": id -> JSON), text only. The family photo
+// on the home screen is the one picture kept ("cover-photo").
 let redis;
 export function db() {
   if (!redis) {

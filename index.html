@@ -17,8 +17,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@500&display=swap">
 <style>
-/* Layout: phone-first column (max 720px). Sticky search bar over a two-up photo grid of recipes;
-   a recipe opens as a full-bleed photo header over a kitchen-readable sheet; cooking mode is a full-screen step reader. */
+/* Layout: phone-first column (max 720px). Sticky search bar over a two-up grid of text recipe cards;
+   a recipe opens under a coloured title header over a kitchen-readable sheet; cooking mode is a full-screen step reader.
+   Recipe photos are only used to read the recipe: they are never stored or shown. */
 :root {
   --bg: #eef2ef;
   --surface: #ffffff;
@@ -134,21 +135,19 @@ button { cursor: pointer; }
 
 /* ---- recipe grid ---- */
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); gap: 14px; }
-.card { position: relative; background: var(--surface); border-radius: var(--r); overflow: hidden; box-shadow: var(--shadow); display: flex; flex-direction: column; min-width: 0; }
+.card { position: relative; background: var(--surface); border-radius: var(--r); overflow: hidden; box-shadow: var(--shadow); display: flex; flex-direction: column; min-width: 0; border-top: 5px solid var(--accent); min-height: 132px; }
 .card .open { all: unset; cursor: pointer; display: flex; flex-direction: column; flex: 1; }
 .card .open:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; border-radius: var(--r); }
-.ph { aspect-ratio: 4 / 3; width: 100%; max-width: 100%; object-fit: cover; display: block; background: var(--accent-soft); }
-.ph.blank { display: grid; place-items: center; font-family: var(--display); font-weight: 800; font-size: 44px; color: var(--accent);
-  background: repeating-linear-gradient(135deg, var(--accent-soft) 0 12px, var(--sunk) 12px 13px); }
-.card .body { padding: 10px 12px 12px; display: grid; gap: 4px; min-width: 0; }
-.card h3 { font-size: 16px; font-weight: 700; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.card .body { padding: 14px 14px 14px; display: flex; flex-direction: column; gap: 6px; min-width: 0; flex: 1; }
+.card h3 { font-size: 17px; font-weight: 700; padding-right: 36px; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.card .about { color: var(--muted); font-size: 14px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.card .meta { margin-top: auto; }
 .card .meta { color: var(--muted); font-size: 13px; display: flex; flex-wrap: wrap; gap: 4px 10px; }
 .card .meta span { display: inline-flex; align-items: center; gap: 4px; }
 .card .meta .ico { width: 14px; height: 14px; }
-.fav { position: absolute; right: 8px; top: 8px; width: 38px; height: 38px; border-radius: 50%; border: 0; background: var(--surface); color: var(--muted); display: grid; place-items: center; box-shadow: var(--shadow); }
+.fav { position: absolute; right: 6px; top: 6px; width: 38px; height: 38px; border-radius: 50%; border: 0; background: var(--surface); color: var(--muted); display: grid; place-items: center; }
 .fav[aria-pressed="true"] { color: var(--heart); }
 .fav .ico { width: 20px; height: 20px; }
-.skeleton .ph { background: var(--sunk); }
 .skeleton .body i { display: block; height: 12px; border-radius: 6px; background: var(--sunk); }
 .empty { text-align: center; color: var(--muted); padding: 32px 12px; display: grid; gap: 10px; justify-items: center; grid-column: 1 / -1; }
 
@@ -173,10 +172,7 @@ button { cursor: pointer; }
 .actions { display: flex; flex-wrap: wrap; gap: 10px; }
 
 /* ---- recipe view ---- */
-.hero { position: relative; margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); border-radius: 0 0 24px 24px; overflow: hidden; background: var(--accent); color: #fff; min-height: 150px; display: flex; align-items: flex-end; }
-.hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 20%, rgba(8, 16, 12, .82)); }
-.hero.has-img { min-height: 280px; }
+.hero { position: relative; margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); border-radius: 0 0 24px 24px; overflow: hidden; background: #1d6a50; color: #fff; min-height: 150px; display: flex; align-items: flex-end; }
 .hero .cap { position: relative; z-index: 1; padding: 20px max(16px, env(safe-area-inset-left, 0px)); display: grid; gap: 8px; width: 100%; }
 .hero h1 { font-size: clamp(28px, 7.5vw, 40px); font-weight: 800; letter-spacing: -.02em; color: #fff; }
 .hero .desc { color: rgba(255, 255, 255, .86); margin: 0; }
@@ -247,8 +243,6 @@ button { cursor: pointer; }
 .field .hint { font-size: 14px; color: var(--muted); }
 .opt { text-transform: none; letter-spacing: 0; font-weight: 400; }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.wphoto { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-.wphoto img { width: 96px; height: 72px; object-fit: cover; border-radius: 12px; }
 .writerow { display: flex; }
 .writerow .btn { flex: 1; }
 
@@ -342,7 +336,7 @@ button { cursor: pointer; }
   <section id="viewScan" class="wrap" hidden>
     <div>
       <h2 style="font-size:28px">Recipe pages</h2>
-      <p class="desc">Add a photo for each page, in order. Flat, well-lit and filling the frame works best.</p>
+      <p class="desc">Add a photo for each page, in order. Flat, well-lit and filling the frame works best. The photos are only used to read the recipe; just the text is kept.</p>
     </div>
     <div class="pages" id="pages"></div>
     <div class="actions">
@@ -383,14 +377,6 @@ button { cursor: pointer; }
         <textarea id="wNotes" rows="3" placeholder="e.g. Freezes well for a month."></textarea>
       </div>
       <div class="field"><label class="label" for="wTags">Tags <span class="opt">(optional, separated by commas)</span></label><input id="wTags" maxlength="200" placeholder="e.g. pudding, baking" autocomplete="off" enterkeyhint="done"></div>
-      <div class="field" id="wPhotoField">
-        <span class="label">Photo <span class="opt">(optional)</span></span>
-        <div class="wphoto">
-          <img id="wPhotoImg" alt="" hidden>
-          <span class="btn ghost picker"><svg class="ico"><use href="#i-img"/></svg><span id="wPhotoText">Add a photo</span><input type="file" accept="image/*" id="wPhotoInput" aria-label="Add a photo of the dish"></span>
-          <button type="button" class="btn plain" id="wPhotoRemove" hidden>Remove</button>
-        </div>
-      </div>
       <div class="err" id="wErr" hidden></div>
       <div class="actions">
         <button class="btn primary" type="submit" id="wSave">Save to family recipes</button>
@@ -411,7 +397,7 @@ button { cursor: pointer; }
 const MAX_PAGES = 5;
 const $ = (id) => document.getElementById(id);
 const state = {
-  code: "", name: "", recipes: [], loaded: false, photos: new Map(),
+  code: "", name: "", recipes: [], loaded: false,
   pages: [], current: null, scale: null, ctl: null,
   q: "", filter: "all", sort: "new", tab: "ing", cook: null, wake: null
 };
@@ -670,7 +656,7 @@ function renderList() {
   const grid = $("grid"); grid.replaceChildren();
   if (!state.loaded) {
     $("listLabel").textContent = "Loading recipes…";
-    for (let i = 0; i < 4; i++) grid.append(el("div", { class: "card skeleton", "aria-hidden": "true" }, el("div", { class: "ph" }), el("div", { class: "body" }, el("i", { style: "width:80%" }), el("i", { style: "width:45%" }))));
+    for (let i = 0; i < 4; i++) grid.append(el("div", { class: "card skeleton", "aria-hidden": "true" }, el("div", { class: "body" }, el("i", { style: "width:80%" }), el("i", { style: "width:60%" }), el("i", { style: "width:45%" }))));
     return;
   }
   const items = visibleRecipes();
@@ -694,9 +680,9 @@ function recipeCard(r) {
     mins != null ? el("span", {}, icon("i-clock"), fmtMins(mins)) : null,
     r.cookedCount ? el("span", {}, icon("i-pan"), `${r.cookedCount}×`) : null,
     r.addedBy ? el("span", {}, r.addedBy) : null);
-  const photo = r.thumb ? el("img", { class: "ph", src: r.thumb, alt: "", loading: "lazy" }) : el("div", { class: "ph blank", "aria-hidden": "true" }, (r.title || "?").trim()[0]);
   return el("article", { class: "card" },
-    el("button", { class: "open", onclick: () => openRecipe(r, false), "aria-label": r.title }, photo, el("div", { class: "body" }, el("h3", {}, r.title || "Untitled recipe"), meta)),
+    el("button", { class: "open", onclick: () => openRecipe(r, false), "aria-label": r.title },
+      el("div", { class: "body" }, el("h3", {}, r.title || "Untitled recipe"), r.description ? el("p", { class: "about" }, r.description) : null, meta)),
     favButton(r, renderList));
 }
 function favButton(r, after) {
@@ -736,8 +722,8 @@ async function addPages(files) {
     if (state.pages.length >= MAX_PAGES) { showScanErr(`Up to ${MAX_PAGES} pages per recipe.`); break; }
     try {
       const img = await loadImage(f);
-      // Three sizes: one for Claude to read, a large header photo, and a small grid picture.
-      state.pages.push({ read: jpeg(img, 1568, 0.82), photo: jpeg(img, 1100, 0.75), thumb: jpeg(img, 400, 0.7) });
+      // One size for Claude to read and a small preview for this screen. Neither is saved.
+      state.pages.push({ read: jpeg(img, 1568, 0.82), thumb: jpeg(img, 400, 0.7) });
     } catch { showScanErr("One photo couldn't be opened. Try a JPEG or PNG."); }
   }
   renderPages();
@@ -764,7 +750,7 @@ $("readBtn").onclick = async () => {
   try {
     const out = await api("/api/read", { method: "POST", body: { images: state.pages.map((p) => p.read) }, signal: ctl.signal });
     if (out.error) { showScanErr(out.error); return; }
-    openRecipe({ ...out.recipe, thumb: state.pages[0]?.thumb || null }, true);
+    openRecipe(out.recipe, true);
   } catch (e) {
     if (e?.name !== "AbortError" && e.status !== 401) showScanErr(e.message);
   } finally {
@@ -780,29 +766,17 @@ function openRecipe(recipe, isDraft) {
   state.tab = "ing";
   renderRecipe();
   show("viewRecipe");
-  if (!isDraft && recipe.hasPhoto && !state.photos.has(recipe.id)) {
-    api("/api/photo?id=" + encodeURIComponent(recipe.id)).then(({ photo }) => {
-      state.photos.set(recipe.id, photo);
-      if (state.current?.recipe.id === recipe.id && !state.cook) renderRecipe();
-    }).catch(() => {});
-  }
-}
-function heroSrc(r, draft) {
-  if (draft) return state.pages[0]?.photo || r.thumb;
-  return state.photos.get(r.id) || r.thumb;
 }
 function renderRecipe() {
   const { recipe: r, draft, done, got } = state.current;
   const factor = r.servings && state.scale ? state.scale / r.servings : 1;
   const v = $("viewRecipe"); v.replaceChildren();
-  const src = heroSrc(r, draft);
 
   const titleBlock = draft
     ? el("div", {}, el("div", { class: "draftnote" }, "New recipe · check before saving"),
         el("input", { id: "titleInput", class: "title-input", value: r.title, "aria-label": "Recipe title", oninput: (e) => (r.title = e.target.value) }))
     : el("div", {}, el("h1", {}, r.title));
-  v.append(el("header", { class: "hero" + (src ? " has-img" : "") },
-    src ? el("img", { src, alt: "" }) : null,
+  v.append(el("header", { class: "hero" },
     el("div", { class: "cap" },
       el("div", { class: "titlerow" }, titleBlock, !draft ? favButton(r, renderRecipe) : null),
       r.description ? el("p", { class: "desc" }, r.description) : null)));
@@ -915,8 +889,7 @@ async function saveRecipe() {
   const r = state.current.recipe;
   const btn = $("saveBtn"); btn.disabled = true; btn.textContent = "Saving…";
   try {
-    const { recipe } = await api("/api/recipes", { method: "POST", body: { recipe: { ...contentOf(r), thumb: r.thumb }, photo: state.pages[0]?.photo || null, addedBy: state.name } });
-    if (state.pages[0]?.photo) state.photos.set(recipe.id, state.pages[0].photo);
+    const { recipe } = await api("/api/recipes", { method: "POST", body: { recipe: contentOf(r), addedBy: state.name } });
     state.recipes.push(recipe);
     state.pages = []; renderPages();
     state.current = { ...state.current, recipe, draft: false };
@@ -975,25 +948,26 @@ function parseIngredients(text) {
   return out;
 }
 const parseSteps = (text) => lines(text).map((s) => s.replace(/^(?:step\s*\d+\s*[.):-]?|\d+\s*[.)])\s*/i, "")).filter(Boolean);
+// Exact amounts for editing (the display rounds, e.g. 212 g shows as 210 g)
+function exactQty(n) {
+  const whole = Math.floor(n), f = Object.entries(FRAC_CHARS).find(([, v]) => Math.abs(n - whole - v) < 0.005);
+  return f ? (whole ? whole + f[0] : f[0]) : String(Math.round(n * 1000) / 1000);
+}
 function ingredientsText(list) {
   const out = []; let group = null;
   for (const i of list || []) {
     if ((i.group || null) !== group) { group = i.group || null; if (out.length) out.push(""); if (group) out.push(group + ":"); }
-    out.push([qtyText(i, 1), i.item].filter(Boolean).join(" ") + (i.note ? ", " + i.note : ""));
+    const q = i.qty == null ? "" : exactQty(i.qty) + (i.qtyMax != null ? "–" + exactQty(i.qtyMax) : "") + (i.unit ? " " + i.unit : "");
+    out.push([q, i.item].filter(Boolean).join(" ") + (i.note ? ", " + i.note : ""));
   }
   return out.join("\n");
 }
 
 const W = { title: "wTitle", description: "wDesc", servings: "wServes", yield: "wYield", prepTime: "wPrep", cookTime: "wCook" };
-function showFormPhoto(src) {
-  $("wPhotoImg").hidden = !src; if (src) $("wPhotoImg").src = src;
-  $("wPhotoText").textContent = src ? "Change photo" : "Add a photo";
-  $("wPhotoRemove").hidden = !src;
-}
 // mode: "new" (typed from scratch), "edit" (a saved recipe), "draft" (a scanned recipe not yet saved)
 function openForm(mode) {
   const r = mode === "new" ? {} : state.current.recipe;
-  state.form = { mode, base: r, photo: undefined, dirty: false };
+  state.form = { mode, base: r, dirty: false };
   for (const [k, id] of Object.entries(W)) $(id).value = r[k] ?? "";
   $("wIng").value = ingredientsText(r.ingredients);
   $("wSteps").value = (r.steps || []).join("\n");
@@ -1003,8 +977,6 @@ function openForm(mode) {
   $("wSub").textContent = mode === "new" ? "Only the name is needed. Fill in as much as you like." : "Changes are saved for everyone.";
   if (mode === "draft") $("wSub").textContent = "Fix anything Claude got wrong, then check it over before saving.";
   $("wSave").textContent = { new: "Save to family recipes", edit: "Save changes", draft: "Done" }[mode];
-  $("wPhotoField").hidden = mode === "draft"; // a scanned recipe keeps its page photo
-  showFormPhoto(mode === "edit" ? heroSrc(r, false) : null);
   $("wErr").hidden = true; $("wSave").disabled = false;
   show("viewWrite");
   if (mode === "new") $("wTitle").focus();
@@ -1036,16 +1008,6 @@ $("wForm").addEventListener("input", () => { if (state.form) state.form.dirty = 
 // Enter in a one-line box moves on rather than saving half a recipe
 $("wForm").addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.tagName === "INPUT") e.preventDefault(); });
 $("wCancel").onclick = cancelForm;
-$("wPhotoInput").addEventListener("change", async (e) => {
-  const file = e.target.files?.[0]; e.target.value = "";
-  if (!file) return;
-  try {
-    const img = await loadImage(file);
-    state.form.photo = { photo: jpeg(img, 1100, 0.75), thumb: jpeg(img, 400, 0.7) };
-    state.form.dirty = true; showFormPhoto(state.form.photo.photo);
-  } catch { toast("That photo couldn't be opened. Try a JPEG or PNG."); }
-});
-$("wPhotoRemove").onclick = () => { state.form.photo = null; state.form.dirty = true; showFormPhoto(null); };
 $("wForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   const f = state.form, content = readForm();
@@ -1062,15 +1024,11 @@ $("wForm").addEventListener("submit", async (e) => {
   btn.disabled = true; btn.textContent = "Saving…";
   try {
     if (f.mode === "new") {
-      const { recipe } = await api("/api/recipes", { method: "POST", body: { recipe: { ...content, thumb: f.photo?.thumb || null }, photo: f.photo?.photo || null, addedBy: state.name } });
-      if (f.photo) state.photos.set(recipe.id, f.photo.photo);
+      const { recipe } = await api("/api/recipes", { method: "POST", body: { recipe: content, addedBy: state.name } });
       state.recipes.push(recipe);
       state.form = null; openRecipe(recipe, false); toast("Saved for the family");
     } else {
-      const body = { recipe: content };
-      if (f.photo !== undefined) { body.photo = f.photo?.photo ?? null; body.thumb = f.photo?.thumb ?? null; }
-      const { recipe } = await api("/api/recipes?id=" + encodeURIComponent(f.base.id), { method: "PATCH", body });
-      if (f.photo) state.photos.set(recipe.id, f.photo.photo); else if (f.photo === null) state.photos.delete(recipe.id);
+      const { recipe } = await api("/api/recipes?id=" + encodeURIComponent(f.base.id), { method: "PATCH", body: { recipe: content } });
       replaceRecipe(recipe); state.scale = recipe.servings || null;
       state.form = null; renderRecipe(); show("viewRecipe"); toast("Saved");
     }

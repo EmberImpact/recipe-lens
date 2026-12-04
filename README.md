@@ -7,7 +7,7 @@ Photograph a recipe on your phone and Claude reads out the ingredients, timings 
 | Part | What it does | Cost |
 |---|---|---|
 | **Vercel** (Hobby plan) | Hosts the app and runs the small server code in `api/` | Free |
-| **Upstash Redis** (added from inside Vercel) | Stores the recipes and photos | Free up to 256 MB, about 3,000 recipes |
+| **Upstash Redis** (added from inside Vercel) | Stores the recipes (text only) and the family photo | Free up to 256 MB, tens of thousands of recipes |
 | **Anthropic API** | Claude reads the photos | Pay as you go, see below |
 
 ### What Claude costs
@@ -62,8 +62,8 @@ To spend less, set `CLAUDE_MODEL` (step 3) to `claude-sonnet-5-5` (about 2p a sc
 
 ## Day to day
 
-- **Scan:** tap the camera button, photograph each page, then **Read recipe**. Check it, then **Save to family recipes**.
-- **Write your own:** tap **Write your own recipe**, type the ingredients one per line (amount first) and the method one step per line, and optionally add a photo of the dish. This doesn't use Claude, so it costs nothing.
+- **Scan:** tap the camera button, photograph each page, then **Read recipe**. Check it, then **Save to family recipes**. The photos are only used for reading: just the recipe text is saved.
+- **Write your own:** tap **Write your own recipe**, type the ingredients one per line (amount first) and the method one step per line. This doesn't use Claude, so it costs nothing.
 - **Edit:** tap **Edit** on any saved recipe to change it by hand, or **Edit by hand** on a scanned recipe before saving it.
 - **Find:** search by name or ingredient, filter by favourites, your own recipes or a tag, and sort by newest, A–Z, recently cooked, most cooked or quickest.
 - **Cook:** **Start cooking** shows one step at a time in large text and keeps the screen on. Finishing marks the recipe as cooked.
@@ -91,5 +91,5 @@ Server errors are listed in Vercel under your project → **Logs**.
 - `api/read.js`: sends the photos to Claude and returns the recipe.
 - `api/fix.js`: applies a correction to a recipe.
 - `api/recipes.js`: lists, saves, updates and deletes recipes.
-- `api/photo.js`: returns a recipe's large photo.
+- `api/cover.js`: the family photo on the home screen.
 - `api/_lib.js`: shared code (family code check, database, Claude, the reading instructions).
